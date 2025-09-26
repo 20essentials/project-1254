@@ -1,0 +1,57 @@
+---
+import Camera from "./camera.astro";
+---
+
+<div class='container final'>
+  <div class='letter F'>F</div>
+  <div class='letter l'>L</div>
+  <div class='letter i'>I</div>
+  <div class='letter p'>P</div>
+  <div class='for'>for</div>
+  <div class='gsap'>GSAP</div>
+</div>
+
+<Camera />
+
+<script>
+  import { gsap } from 'gsap';
+  import { Flip } from 'gsap/Flip';
+  gsap.registerPlugin(Flip);
+
+  let layouts = ['final', 'plain', 'columns', 'grid'],
+    container = document.querySelector('.container'),
+    curLayout = 0; 
+
+  function nextState() {
+    const state = Flip.getState('.letter, .for, .gsap', {
+      props: 'color,backgroundColor',
+      simple: true
+    });
+
+    container.classList.remove(layouts[curLayout]); 
+    curLayout = (curLayout + 1) % layouts.length; 
+    container.classList.add(layouts[curLayout]); 
+
+    Flip.from(state, {
+      absolute: true,
+      stagger: 0.07,
+      duration: 0.7,
+      ease: 'power2.inOut',
+      spin: curLayout === 0, 
+      simple: true,
+      //@ts-ignore
+      onEnter: (elements: any, animation: any) => {
+        gsap.fromTo(
+          elements,
+          { opacity: 0 },
+          { opacity: 1, delay: animation.duration() - 0.1 }
+        );
+      },
+      onLeave: elements => gsap.to(elements, { opacity: 0 })
+    });
+
+    gsap.delayedCall(curLayout === 0 ? 3.5 : 1.5, nextState);
+  }
+
+  gsap.delayedCall(1, nextState);
+</script>
